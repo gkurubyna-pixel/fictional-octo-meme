@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core 동아리 작품관</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#fff; --ink:#1c1b19; --sub:#6b6862; --line:#e4e1da;
+    --accent:#0f766e; --accent-ink:#fff; --warn:#b45309; --err:#b91c1c; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,textarea{font:inherit;color:inherit}
+  a{color:inherit}
+
+  header{position:sticky;top:0;z-index:5;background:rgba(246,245,241,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{max-width:1120px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+  .logo b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:15px}
+  .bar .grow{flex:1}
+  .who{color:var(--sub);font-size:14px;white-space:nowrap}
+
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+  .btn:hover{border-color:#cfcac0}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.danger{color:var(--err)}
+  .btn.ghost{border-color:transparent;background:transparent}
+  .btn:disabled{opacity:.55;cursor:wait}
+
+  main{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+  .intro{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .intro h1{margin:0;font-size:28px;letter-spacing:-.03em}
+  .intro p{margin:4px 0 0;color:var(--sub)}
+  .search{margin-left:auto;min-width:240px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
+    text-decoration:none;transition:transform .15s,box-shadow .15s}
+  a.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.07)}
+  .thumb{aspect-ratio:16/10;background:#ebe8e1;display:grid;place-items:center;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .ph{font-size:34px;font-weight:800;color:#bdb8ad;letter-spacing:-.03em}
+  .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .title{font-weight:700;font-size:16px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+  .desc{color:var(--sub);font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+  .meta{margin-top:auto;padding-top:8px;font-size:13px;color:var(--sub);display:flex;justify-content:space-between;gap:8px}
+  .host{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .empty{padding:60px 20px;text-align:center;color:var(--sub);border:1px dashed var(--line);border-radius:var(--radius)}
+  .skel{background:linear-gradient(90deg,#ebe8e1 25%,#f3f1ec 50%,#ebe8e1 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:var(--radius);height:250px}
+  @keyframes sh{to{background-position:-200% 0}}
+
+  /* 창 */
+  dialog{border:none;border-radius:18px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(20,18,15,.45)}
+  .dlg{padding:22px 24px 24px;display:flex;flex-direction:column;gap:14px}
+  .dlg h2{margin:0;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+  .dlg h2 .x{margin-left:auto}
+  label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+  label.f span.hint{font-weight:400;color:var(--sub);font-size:13px}
+  .in{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;width:100%}
+  .in:focus{outline:2px solid rgba(15,118,110,.25);border-color:var(--accent)}
+  textarea.in{resize:vertical;min-height:64px}
+  .check{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+  .check input{margin-top:4px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .row .grow{flex:1}
+  .msg{font-size:14px;min-height:1.2em}
+  #mineNote:empty{display:none}
+  .msg.err{color:var(--err)} .msg.ok{color:var(--accent)}
+  .link{background:none;border:none;color:var(--accent);cursor:pointer;padding:0;font-weight:600;text-decoration:underline}
+  .preview{width:100%;height:180px;border-radius:10px;background:#ebe8e1;display:grid;place-items:center;overflow:hidden;color:var(--sub);font-size:14px}
+  .preview img{width:100%;height:100%;object-fit:cover}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  .mine{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow:auto}
+  .mine .it{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px}
+  .mine .it .t{width:72px;aspect-ratio:16/10;border-radius:8px;background:#ebe8e1;overflow:hidden;flex:none}
+  .mine .it .t img{width:100%;height:100%;object-fit:cover}
+  .mine .it .info{flex:1;min-width:0}
+  .mine .it .info div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#ecfdf5;color:var(--accent);font-weight:600}
+  .tag.wait{background:#fffbeb;color:var(--warn)}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;
+    font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+  .toast.on{opacity:1}
+
+  @media (max-width:600px){
+    .intro h1{font-size:23px}
+    .search{min-width:0;width:100%}
+    .who{display:none}
+    .two{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo"><b>C</b>Core 작품관</div>
+    <div class="grow"></div>
+    <span class="who" id="who"></span>
+    <span id="authBtns"></span>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <div>
+      <h1>우리가 만든 홈페이지</h1>
+      <p>Core 동아리 학생들이 바이브 코딩으로 만든 작품입니다. 카드를 누르면 열립니다.</p>
+    </div>
+    <input class="search" id="q" type="search" placeholder="제목·소개·이름으로 찾기">
+  </section>
+  <section class="grid" id="grid">
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  </section>
+</main>
+
+<!-- 로그인 -->
+<dialog id="dLogin"><form class="dlg" id="fLogin" method="dialog">
+  <h2>로그인 <button type="button" class="btn ghost x" data-close>닫기</button></h2>
+  <label class="f">학번<input class="in" name="id" inputmode="numeric" autocomplete="username" required></label>
+  <label class="f">비밀번호<input class="in" name="pw" type="password" autocomplete="current-password" required></label>
+  <div class="msg" data-msg></div>
+  <div class="row"><button type="button" class="link" data-open="dSignup">처음이면 회원가입</button><div class="grow"></div>
+    <button class="btn primary" type="submit">로그인</button></div>
+</form></dialog>
+
+<!-- 회원가입 -->
+<dialog id="dSignup"><form class="dlg" id="fSignup" method="dialog">
+  <h2>회원가입 <button type="button" class="btn ghost x" data-close>닫기</button></h2>
+  <div class="two">
+    <label class="f">학번<input class="in" name="id" inputmode="numeric" placeholder="예: 20315" required></label>
+    <label class="f">이름<input class="in" name="name" maxlength="20" required></label>
+  </div>
+  <label class="f">공개 이름 <span class="hint">작품 카드에 보이는 이름입니다. 실명 대신 별명을 써도 됩니다.</span>
+    <input class="in" name="nick" maxlength="20" required></label>
+  <div class="two">
+    <label class="f">비밀번호 <span class="hint">4자 이상</span><input class="in" name="pw" type="password" autocomplete="new-password" required></label>
+    <label class="f">비밀번호 확인<input class="in" name="pw2" type="password" autocomplete="new-password" required></label>
+  </div>
+  <label class="f">가입 코드 <span class="hint">동아리 시간에 선생님이 알려 준 코드</span><input class="in" name="code" required></label>
+  <label class="check"><input type="checkbox" name="agree" required>
+    <span>공개 이름과 내가 올린 작품(제목·소개·대표 이미지·주소)이 이 페이지에 공개되는 것에 동의합니다. 학번과 이름은 공개되지 않습니다.</span></label>
+  <div class="msg" data-msg></div>
+  <div class="row"><button type="button" class="link" data-open="dLogin">이미 가입했으면 로그인</button><div class="grow"></div>
+    <button class="btn primary" type="submit">가입 신청</button></div>
+</form></dialog>
+
+<!-- 내 작품 -->
+<dialog id="dMine"><div class="dlg">
+  <h2>내 작품 <button type="button" class="btn ghost x" data-close>닫기</button></h2>
+  <div class="msg" id="mineNote"></div>
+  <div class="mine" id="mineList"></div>
+  <div class="row"><button type="button" class="link" data-open="dPw">비밀번호 변경</button><div class="grow"></div>
+    <button class="btn primary" type="button" id="btnNew">+ 새 작품 올리기</button></div>
+</div></dialog>
+
+<!-- 작품 올리기/고치기 -->
+<dialog id="dEdit"><form class="dlg" id="fEdit" method="dialog">
+  <h2 id="editTitle">새 작품 올리기 <button type="button" class="btn ghost x" data-close>닫기</button></h2>
+  <label class="f">제목<input class="in" name="title" maxlength="40" required></label>
+  <label class="f">홈페이지 주소<input class="in" name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://" required></label>
+  <label class="f">한 줄 소개<textarea class="in" name="intro" maxlength="100" rows="2"></textarea></label>
+  <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">대표 이미지 <span class="hint" style="font-weight:400;color:var(--sub);font-size:13px">홈페이지 화면을 캡처해서 올리면 좋습니다.</span>
+    <div class="preview" id="preview">이미지 없음</div>
+    <div class="row">
+      <input type="file" id="file" accept="image/*" hidden>
+      <button type="button" class="btn" id="btnPick">이미지 고르기</button>
+      <button type="button" class="btn ghost" id="btnClearImg">이미지 빼기</button>
+    </div>
+  </div>
+  <div class="msg" data-msg></div>
+  <div class="row"><button type="button" class="btn danger" id="btnDel" hidden>삭제</button><div class="grow"></div>
+    <button class="btn primary" type="submit">저장</button></div>
+</form></dialog>
+
+<!-- 비밀번호 변경 -->
+<dialog id="dPw"><form class="dlg" id="fPw" method="dialog">
+  <h2>비밀번호 변경 <button type="button" class="btn ghost x" data-close>닫기</button></h2>
+  <label class="f">지금 비밀번호<input class="in" name="oldPw" type="password" autocomplete="current-password" required></label>
+  <label class="f">새 비밀번호 <span class="hint">4자 이상</span><input class="in" name="newPw" type="password" autocomplete="new-password" required></label>
+  <div class="msg" data-msg></div>
+  <div class="row"><div class="grow"></div><button class="btn primary" type="submit">바꾸기</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ▼▼▼ Apps Script 웹 앱 주소 (배포 후 받은 주소를 붙여 넣기) ▼▼▼ */
+const API_URL = "https://script.google.com/macros/s/AKfycbyPWOPCJfkNxmXVrxviX2obHosQeV3nuIqs4dIvaIpUwo2IcJW_0eEnGZ8WrZkeuOC7gw/exec";
+/* ▲▲▲ */
+
+const $ = (s, el = document) => el.querySelector(s);
+let items = [];
+let session = load();
+let editing = null;     // 고치는 중인 작품
+let newImage = null;    // 새로 고른 이미지(dataURL)
+let removeImage = false;
+
+function load() { try { return JSON.parse(localStorage.getItem("coreSession")) || null; } catch { return null; } }
+function save(s) { session = s; try { s ? localStorage.setItem("coreSession", JSON.stringify(s)) : localStorage.removeItem("coreSession"); } catch {} }
+
+async function api(action, data = {}) {
+  const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action, ...data }) }); // text/plain → CORS 사전요청 없음
+  const out = await res.json();
+  if (!out.ok && out.code === "auth") { save(null); renderAuth(); }
+  return out;
+}
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+}
+function thumbUrl(id) { return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w640"; }
+function thumbImg(id) {
+  const img = el("img", { src: thumbUrl(id), alt: "", loading: "lazy" });
+  img.addEventListener("error", () => { if (!img.dataset.f) { img.dataset.f = 1; img.src = "https://lh3.googleusercontent.com/d/" + encodeURIComponent(id) + "=w640"; } }, { once: false });
+  return img;
+}
+function safeUrl(u) { return /^https?:\/\//i.test(u) ? u : "#"; }
+function host(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } }
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2600); }
+function setMsg(form, text, ok) { const m = $("[data-msg]", form); m.textContent = text || ""; m.className = "msg " + (ok ? "ok" : "err"); }
+async function busy(form, fn) {
+  const b = $('button[type=submit]', form); if (b) b.disabled = true;
+  try { await fn(); } catch (e) { setMsg(form, "연결에 실패했습니다. 인터넷 연결을 확인하세요."); console.error(e); }
+  finally { if (b) b.disabled = false; }
+}
+
+/* 목록 */
+async function loadList() {
+  try {
+    const res = await fetch(API_URL + "?action=list");
+    const out = await res.json();
+    items = out.ok ? out.items : [];
+    renderGrid();
+  } catch (e) {
+    $("#grid").replaceChildren(el("div", { class: "empty" }, "목록을 불러오지 못했습니다. 잠시 후 새로고침하세요."));
+  }
+}
+function renderGrid() {
+  const q = $("#q").value.trim().toLowerCase();
+  const list = items.filter(i => !q || (i.title + " " + i.intro + " " + i.author).toLowerCase().includes(q));
+  const grid = $("#grid");
+  if (!list.length) {
+    grid.replaceChildren(el("div", { class: "empty", style: "grid-column:1/-1" }, q ? "찾는 작품이 없습니다." : "아직 올라온 작품이 없습니다."));
+    return;
+  }
+  grid.replaceChildren(...list.map(i =>
+    el("a", { class: "card", href: safeUrl(i.url), target: "_blank", rel: "noopener noreferrer" },
+      el("div", { class: "thumb" }, i.thumb ? thumbImg(i.thumb) : el("span", { class: "ph" }, (i.title || "?").slice(0, 2))),
+      el("div", { class: "body" },
+        el("div", { class: "title" }, i.title),
+        i.intro ? el("div", { class: "desc" }, i.intro) : null,
+        el("div", { class: "meta" }, el("span", {}, i.author), el("span", { class: "host" }, host(i.url)))
+      )
+    )
+  ));
+}
+$("#q").addEventListener("input", renderGrid);
+
+/* 로그인 상태 */
+function renderAuth() {
+  const box = $("#authBtns");
+  if (session) {
+    $("#who").textContent = session.nick + " 님";
+    box.replaceChildren(
+      el("button", { class: "btn primary", onclick: openMine }, "내 작품"), " ",
+      el("button", { class: "btn ghost", onclick: logout }, "로그아웃"));
+  } else {
+    $("#who").textContent = "";
+    box.replaceChildren(el("button", { class: "btn", onclick: () => open("dLogin") }, "로그인 · 회원가입"));
+  }
+}
+async function logout() { const t = session && session.token; save(null); renderAuth(); if (t) api("logout", { token: t }).catch(() => {}); toast("로그아웃했습니다."); }
+
+/* 창 열고 닫기 */
+function open(id) {
+  document.querySelectorAll("dialog[open]").forEach(d => { if (d.id !== "dMine" || id === "dLogin" || id === "dSignup") d.close(); });
+  const d = document.getElementById(id);
+  const f = $("form", d) || (d.querySelector("form"));
+  if (d.querySelector("[data-msg]")) d.querySelector("[data-msg]").textContent = "";
+  d.showModal();
+}
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o) { if (o.dataset.open === "dPw") $("#fPw").reset(); open(o.dataset.open); }
+  const c = e.target.closest("[data-close]"); if (c) c.closest("dialog").close();
+});
+
+/* 회원가입 */
+$("#fSignup").addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target; const v = Object.fromEntries(new FormData(f));
+  if (v.pw !== v.pw2) return setMsg(f, "비밀번호 확인이 다릅니다.");
+  busy(f, async () => {
+    const out = await api("signup", { id: v.id, name: v.name, nick: v.nick, pw: v.pw, code: v.code, agree: !!v.agree });
+    if (!out.ok) return setMsg(f, out.error);
+    f.reset(); setMsg(f, out.message, true);
+  });
+});
+
+/* 로그인 */
+$("#fLogin").addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target; const v = Object.fromEntries(new FormData(f));
+  busy(f, async () => {
+    const out = await api("login", { id: v.id, pw: v.pw });
+    if (!out.ok) return setMsg(f, out.error);
+    save({ token: out.token, nick: out.nick }); f.reset(); $("#dLogin").close(); renderAuth(); toast(out.nick + " 님, 반가워요."); openMine();
+  });
+});
+
+/* 내 작품 */
+let mine = [];
+async function openMine() {
+  open("dMine");
+  $("#mineList").replaceChildren(el("div", { class: "desc" }, "불러오는 중…"));
+  try {
+    const out = await api("me", { token: session.token });
+    if (!out.ok) { $("#dMine").close(); open("dLogin"); setMsg($("#fLogin"), out.error); return; }
+    mine = out.items;
+    $("#mineNote").className = "msg"; $("#mineNote").textContent = out.needApproval ? "새로 올리거나 고친 작품은 선생님 확인 뒤 공개됩니다." : "";
+    renderMine();
+  } catch { $("#mineList").replaceChildren(el("div", { class: "msg err" }, "연결에 실패했습니다.")); }
+}
+function renderMine() {
+  const box = $("#mineList");
+  if (!mine.length) return box.replaceChildren(el("div", { class: "empty" }, "아직 올린 작품이 없습니다."));
+  box.replaceChildren(...mine.map(i => el("div", { class: "it" },
+    el("div", { class: "t" }, i.thumb ? thumbImg(i.thumb) : null),
+    el("div", { class: "info" },
+      el("div", { class: "title" }, i.title, " ", el("span", { class: "tag" + (i.public ? "" : " wait") }, i.public ? "공개" : "확인 대기")),
+      el("div", { class: "desc" }, i.url)),
+    el("button", { class: "btn", onclick: () => openEdit(i) }, "고치기")
+  )));
+}
+$("#btnNew").addEventListener("click", () => openEdit(null));
+
+/* 작품 올리기/고치기 */
+function openEdit(item) {
+  editing = item; newImage = null; removeImage = false;
+  const f = $("#fEdit"); f.reset();
+  $("#editTitle").firstChild.textContent = item ? "작품 고치기 " : "새 작품 올리기 ";
+  if (item) { f.title.value = item.title; f.url.value = item.url; f.intro.value = item.intro; }
+  $("#btnDel").hidden = !item;
+  showPreview(item && item.thumb ? thumbImg(item.thumb) : null);
+  open("dEdit");
+}
+function showPreview(node) { $("#preview").replaceChildren(node || document.createTextNode("이미지 없음")); }
+$("#btnPick").addEventListener("click", () => $("#file").click());
+$("#btnClearImg").addEventListener("click", () => { newImage = null; removeImage = true; showPreview(null); $("#file").value = ""; });
+$("#file").addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try { newImage = await shrink(file, 800, 0.82); removeImage = false; showPreview(el("img", { src: newImage, alt: "" })); }
+  catch { setMsg($("#fEdit"), "이미지를 읽지 못했습니다. 다른 이미지를 고르세요."); }
+});
+function shrink(file, maxW, q) {
+  return new Promise((ok, no) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, maxW / img.width);
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(); };
+    img.src = url;
+  });
+}
+$("#fEdit").addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target;
+  let url = f.url.value.trim(); if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+  const data = { token: session.token, title: f.title.value, url, intro: f.intro.value };
+  if (newImage) data.image = newImage; else if (removeImage) data.removeImage = true;
+  busy(f, async () => {
+    const out = editing ? await api("update", { ...data, postId: editing.id }) : await api("create", data);
+    if (!out.ok) return setMsg(f, out.error);
+    $("#dEdit").close(); toast(out.message); loadList(); openMine();
+  });
+});
+$("#btnDel").addEventListener("click", () => {
+  if (!editing) return;
+  const f = $("#fEdit"); const b = $("#btnDel");
+  if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "정말 삭제"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "삭제"; }, 3000); return; }
+  b.dataset.sure = ""; b.textContent = "삭제";
+  busy(f, async () => {
+    const out = await api("remove", { token: session.token, postId: editing.id });
+    if (!out.ok) return setMsg(f, out.error);
+    $("#dEdit").close(); toast(out.message); loadList(); openMine();
+  });
+});
+
+/* 비밀번호 변경 */
+$("#fPw").addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target; const v = Object.fromEntries(new FormData(f));
+  busy(f, async () => {
+    const out = await api("changePw", { token: session.token, oldPw: v.oldPw, newPw: v.newPw });
+    if (!out.ok) return setMsg(f, out.error);
+    f.reset(); setMsg(f, out.message, true);
+  });
+});
+
+renderAuth();
+loadList();
+</script>
+</body>
+</html>
